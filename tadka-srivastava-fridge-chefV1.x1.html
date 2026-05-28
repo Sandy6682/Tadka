@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<!-- saved from url=(0070)file:///C:/Users/sandy/Downloads/tadka-srivastava-fridge-chefV1.x.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Tadka · Srivastava Fridge Chef</title>
+<link href="./tadka-srivastava-fridge-chefV1.x1_files/css2" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --saffron: #b85c1a; --saffron-l: #f5e6d8; --saffron-d: #8a4212;
+  --green: #2d5a27; --green-l: #eaf3de; --green-d: #1e3d1a;
+  --cream: #fdf8f2; --cream-d: #f0e8d8;
+  --text: #1a120a; --muted: #7a6050; --light: #b09880;
+  --border: #e0d0bc; --white: #fff; --shadow: rgba(90,40,10,.08);
+}
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Topbar */
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.wm { display: flex; align-items: center; gap: 8px; }
+.wm-t { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 600; color: var(--saffron); }
+.wm-sep { width: 4px; height: 4px; border-radius: 50%; background: var(--saffron); opacity: .5; }
+.wm-s { font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.api-btn {
+  font-size: 12px; color: var(--muted); cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
+  padding: 8px 12px;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--cream);
+  -webkit-tap-highlight-color: transparent;
+  min-height: 36px;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #ccc; flex-shrink: 0; }
+.dot.on { background: #4caf50; }
+
+/* API panel */
+.api-panel {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 1.25rem;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+.api-panel.open { display: flex; }
+.api-panel label { font-size: 13px; color: var(--muted); }
+.api-panel input {
+  width: 100%;
+  padding: 12px 14px;
+  /* 16px prevents iOS auto-zoom */
+  font-size: 16px;
+  font-family: 'DM Sans', sans-serif;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--text);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.api-panel input:focus { border-color: var(--saffron); background: var(--white); }
+.save-btn {
+  padding: 12px 20px;
+  background: var(--saffron); color: #fff;
+  border: none; border-radius: 10px;
+  font-size: 15px; font-weight: 500;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  width: 100%;
+  min-height: 44px;
+  -webkit-tap-highlight-color: transparent;
+}
+.hint { font-size: 12px; color: var(--light); }
+.hint a { color: var(--saffron); text-decoration: none; }
+
+/* Layout */
+.main { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem 5rem; }
+.hero { text-align: center; margin-bottom: 2rem; }
+.hero-icon { font-size: 44px; margin-bottom: 10px; display: block; }
+.hero h1 { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 600; margin-bottom: 8px; line-height: 1.2; }
+.hero p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+/* Input card */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 2px 12px var(--shadow);
+}
+.lbl { font-size: 12px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; display: block; }
+textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px 14px;
+  /* 16px prevents iOS auto-zoom */
+  font-size: 16px;
+  font-family: 'DM Sans', sans-serif;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--text);
+  resize: none;
+  line-height: 1.6;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+}
+textarea:focus { border-color: var(--saffron); background: var(--white); }
+textarea::placeholder { color: var(--light); }
+
+.btn-row { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.btn {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity .15s;
+}
+.btn:active { opacity: .8; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-g { background: var(--green); color: #e8f5e2; }
+.btn-o { background: var(--saffron); color: #fdf0e6; }
+
+/* Loader */
+.loader { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 14px; display: none; align-items: center; justify-content: center; gap: 10px; }
+.loader.on { display: flex; }
+.spin { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--saffron); border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Option cards */
+.grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1.5rem; }
+.ocard {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: stretch;
+  box-shadow: 0 1px 4px var(--shadow);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.ocard:active { opacity: .85; }
+.ocontent { flex: 1; padding: 1rem; display: flex; align-items: flex-start; gap: 12px; }
+.onum {
+  min-width: 30px; height: 30px; border-radius: 50%;
+  background: var(--saffron-l); color: var(--saffron-d);
+  font-weight: 600; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-family: 'Playfair Display', serif;
+}
+.obody { flex: 1; min-width: 0; }
+.oregion { font-size: 10px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--saffron); margin-bottom: 3px; }
+.oname { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 500; margin-bottom: 5px; line-height: 1.3; }
+.odesc { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 6px; }
+.ouses { font-size: 12px; color: var(--light); line-height: 1.5; }
+.ouses span { color: var(--green); font-weight: 500; }
+.oarrow { color: var(--light); font-size: 18px; align-self: center; flex-shrink: 0; padding-right: 4px; }
+
+/* Recipe */
+.rcard { background: var(--white); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px var(--shadow); margin-bottom: 1.5rem; }
+.rhero { background: var(--green); padding: 1.25rem 1.25rem; }
+.rregion { font-size: 10px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.6); margin-bottom: 4px; }
+.rname { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 600; color: #fff; margin-bottom: 6px; line-height: 1.2; }
+.rtag { font-size: 13px; color: rgba(255,255,255,.8); line-height: 1.5; }
+.rsec { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+.rsec:last-child { border-bottom: none; }
+.stitle { font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--light); margin-bottom: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip { font-size: 13px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); background: var(--cream); }
+.chip.has { background: var(--green-l); color: #2d5a27; border-color: #c0dd97; }
+.chip.need { background: var(--saffron-l); color: var(--saffron-d); border-color: #f5c4b3; }
+.steps { list-style: none; }
+.step { display: flex; gap: 12px; padding: 10px 0; align-items: flex-start; border-bottom: 1px solid var(--cream-d); }
+.step:last-child { border-bottom: none; }
+.snum { min-width: 26px; height: 26px; border-radius: 50%; background: var(--saffron); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; margin-top: 1px; }
+.stxt { font-size: 14px; line-height: 1.7; }
+.tip { background: var(--saffron-l); border-left: 3px solid var(--saffron); padding: 12px 14px; font-size: 13px; color: var(--saffron-d); line-height: 1.6; font-style: italic; }
+.back {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--muted);
+  cursor: pointer;
+  margin-bottom: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  -webkit-tap-highlight-color: transparent;
+}
+.err { padding: 12px 16px; background: #fff0f0; border: 1px solid #f5c1c1; border-radius: 10px; color: #a32d2d; font-size: 14px; margin-top: 1rem; line-height: 1.5; }
+#sec-opts, #sec-rec { display: none; }
+
+/* Desktop: side-by-side buttons */
+@media (min-width: 480px) {
+  .topbar { padding: 0 2rem; }
+  .main { padding: 2rem 1.5rem 4rem; }
+  .hero h1 { font-size: 30px; }
+  .card { padding: 1.75rem; }
+  .btn-row { flex-direction: row; }
+  .btn { width: auto; flex: 1; min-height: 48px; font-size: 15px; }
+  .api-panel { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .save-btn { width: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- iOS Safari from file:// warning -->
+<div id="ios-warn" style="display:none;background:#fff3cd;border-bottom:1px solid #ffc107;padding:12px 1.25rem;font-size:13px;line-height:1.6;color:#7a5100;">
+  <strong>Opening on iPhone?</strong> Safari blocks API calls from local files.
+  Try one of these: <br>
+  1. <strong>Open in Chrome for iOS</strong> (free from App Store) — works immediately.<br>
+  2. Or email this file to yourself and open via a web link.<br>
+  <button onclick="document.getElementById(&#39;ios-warn&#39;).style.display=&#39;none&#39;" style="margin-top:8px;padding:6px 14px;background:#7a5100;color:#fff;border:none;border-radius:6px;font-size:13px;cursor:pointer;">Got it</button>
+</div>
+
+<div class="topbar">
+  <div class="wm">
+    <span class="wm-t">Tadka</span>
+    <span class="wm-sep"></span>
+    <span class="wm-s">Srivastava Fridge Chef</span>
+  </div>
+  <button class="api-btn" onclick="toggleApi()">
+    <span class="dot on" id="dot"></span>
+    <span id="api-lbl">Key saved</span>
+  </button>
+</div>
+
+<div class="api-panel" id="api-panel">
+  <label for="api-in">Anthropic API Key</label>
+  <input type="password" id="api-in" placeholder="sk-ant-..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+  <button class="save-btn" onclick="saveKey()">Save Key</button>
+  <div class="hint">Get a free key at <a href="https://console.anthropic.com/" target="_blank">console.anthropic.com</a></div>
+</div>
+
+<div class="main">
+  <div class="hero">
+    <span class="hero-icon">🍽</span>
+    <h1>What's in your fridge?</h1>
+    <p>Tell me your ingredients and I'll suggest three North Indian dishes you can make right now.</p>
+  </div>
+
+  <div id="sec-in" style="display: block;">
+    <div class="card">
+      <label class="lbl" for="ing">Your ingredients</label>
+      <textarea id="ing" placeholder="e.g. onion, tomato, garlic, ginger, chicken, paneer, potato..." autocorrect="off" autocapitalize="none" spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-g" id="btn-cook" onclick="suggest(false)">🍳 What can I cook?</button>
+        <button class="btn btn-o" id="btn-sur" onclick="suggest(true)">✨ Surprise me</button>
+      </div>
+    </div>
+    <div class="loader" id="load-in"><div class="spin"></div><span id="load-txt">Almost ready...</span></div>
+    <div class="err" id="err-in" style="display: none;">Something went wrong: Please set your Anthropic API key — tap "Set API Key" at the top.</div>
+  </div>
+
+  <div id="sec-opts" style="display: none;">
+    <button class="back" onclick="goBack(&#39;in&#39;)">← Start over</button>
+    <div class="grid" id="grid"><div class="ocard"><div class="ocontent"><div class="onum">1</div><div class="obody"><div class="oregion">Uttar Pradesh</div><div class="oname">Tamatar ki Chutney</div><div class="odesc">A tangy and spiced tomato chutney tempered with mustard seeds and dried red chilies, served as a condiment with dal and rice.</div><div class="ouses">Uses: <span>Tomato</span> · needs: mustard seeds, dried red chili, garlic</div></div><div class="oarrow">→</div></div></div><div class="ocard"><div class="ocontent"><div class="onum">2</div><div class="obody"><div class="oregion">Punjab</div><div class="oname">Tamatar Shorba</div><div class="odesc">A light and aromatic tomato soup spiced with cumin, black pepper, and fresh coriander, traditionally served as a starter in North Indian meals.</div><div class="ouses">Uses: <span>Tomato</span> · needs: cumin seeds, black pepper, coriander leaves</div></div><div class="oarrow">→</div></div></div><div class="ocard"><div class="ocontent"><div class="onum">3</div><div class="obody"><div class="oregion">Rajasthan</div><div class="oname">Tamatar Sabzi</div><div class="odesc">A simple dry tomato stir-fry cooked with onions, green chilies, and basic spices, typically eaten with roti as an everyday meal.</div><div class="ouses">Uses: <span>Tomato</span> · needs: onion, green chili, turmeric</div></div><div class="oarrow">→</div></div></div></div>
+    <div class="loader" id="load-rec"><div class="spin"></div><span>Cooking up the recipe...</span></div>
+    <div class="err" id="err-rec" style="display:none"></div>
+  </div>
+
+  <div id="sec-rec" style="display: none;">
+    <button class="back" onclick="goBack(&#39;opts&#39;)">← Back to options</button>
+    <div id="rec"></div>
+  </div>
+</div>
+
+<script>
+// Detect iOS Safari from file:// and show warning
+(function() {
+  var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  var isSafari = /Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent);
+  var isFile = window.location.protocol === 'file:';
+  if (isIOS && isSafari && isFile) {
+    document.getElementById('ios-warn').style.display = 'block';
+  }
+})();
+
+var KEY = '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';
+var opts = [];
+var ings = '';
+var msgs = ['Finding the right spices...', 'Checking your pantry...', 'Consulting the masala dabba...', 'Almost ready...'];
+var msgT = null;
+
+function toggleApi() {
+  document.getElementById('api-panel').classList.toggle('open');
+}
+
+function saveKey() {
+  var v = document.getElementById('api-in').value.trim();
+  // Strip any non-printable or non-ASCII chars (fixes copy-paste issues on iOS)
+  v = v.replace(/[^\x20-\x7E]/g, '');
+  if (!v) return;
+  KEY = v;
+  document.getElementById('dot').classList.add('on');
+  document.getElementById('api-lbl').textContent = 'Key saved';
+  document.getElementById('api-panel').classList.remove('open');
+}
+
+function show(id) {
+  ['sec-in', 'sec-opts', 'sec-rec'].forEach(function(s) {
+    document.getElementById(s).style.display = s === id ? 'block' : 'none';
+  });
+}
+
+function goBack(to) {
+  if (to === 'in') {
+    show('sec-in');
+  } else {
+    document.getElementById('load-rec').classList.remove('on');
+    document.getElementById('err-rec').style.display = 'none';
+    show('sec-opts');
+  }
+}
+
+function setLoading(on) {
+  document.getElementById('btn-cook').disabled = on;
+  document.getElementById('btn-sur').disabled = on;
+  document.getElementById('load-in').classList.toggle('on', on);
+}
+
+function startMsgs() {
+  var i = 0;
+  var el = document.getElementById('load-txt');
+  if (el) el.textContent = msgs[0];
+  msgT = setInterval(function() {
+    i = (i + 1) % msgs.length;
+    if (el) el.textContent = msgs[i];
+  }, 1800);
+}
+
+function stopMsgs() { clearInterval(msgT); }
+
+function callAI(sys, usr) {
+  return new Promise(function(resolve, reject) {
+    if (!KEY) { reject(new Error('Please set your Anthropic API key — tap "Set API Key" at the top.')); return; }
+    var cleanKey = KEY.replace(/[^\x20-\x7E]/g, '');
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', 'https://api.anthropic.com/v1/messages', true);
+    xhr.setRequestHeader('content-type', 'application/json');
+    xhr.setRequestHeader('x-api-key', cleanKey);
+    xhr.setRequestHeader('anthropic-version', '2023-06-01');
+    xhr.setRequestHeader('anthropic-dangerous-direct-browser-access', 'true');
+    xhr.timeout = 30000;
+    xhr.onload = function() {
+      try {
+        var d = JSON.parse(xhr.responseText);
+        if (xhr.status !== 200) {
+          reject(new Error((d.error && d.error.message) || 'API error ' + xhr.status));
+          return;
+        }
+        var text = (d.content || [])
+          .filter(function(b) { return b.type === 'text'; })
+          .map(function(b) { return b.text; })
+          .join('')
+          .replace(/```json/g, '').replace(/```/g, '').trim();
+        resolve(text);
+      } catch(e) { reject(new Error('Failed to parse response')); }
+    };
+    xhr.onerror = function() { reject(new Error('Network error — check your internet connection.')); };
+    xhr.ontimeout = function() { reject(new Error('Request timed out — please try again.')); };
+    xhr.send(JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1500,
+      system: sys,
+      messages: [{ role: 'user', content: usr }]
+    }));
+  });
+}
+
+function suggest(sur) {
+  var ing = document.getElementById('ing').value.trim();
+  if (!ing) { alert('Please enter some ingredients first!'); return; }
+  ings = ing;
+  document.getElementById('err-in').style.display = 'none';
+  setLoading(true);
+  startMsgs();
+
+  var sys = 'You are a North Indian cuisine expert. Return ONLY a valid JSON array of exactly 3 objects, no markdown, no backticks. Schema: [{"name":"string","region":"string","description":"one sentence","uses":["ing1"],"extras":["extra1"]}]';
+  var usr = sur
+    ? 'I have: ' + ing + '. Suggest 3 creative or lesser-known North Indian dishes.'
+    : 'I have: ' + ing + '. Suggest 3 classic North Indian dishes using mostly these ingredients.';
+
+  callAI(sys, usr).then(function(raw) {
+    opts = JSON.parse(raw);
+    stopMsgs();
+    setLoading(false);
+    renderOpts();
+    show('sec-opts');
+    window.scrollTo(0, 0);
+  }).catch(function(e) {
+    stopMsgs();
+    setLoading(false);
+    document.getElementById('err-in').style.display = 'block';
+    document.getElementById('err-in').textContent = 'Something went wrong: ' + e.message;
+  });
+}
+
+function renderOpts() {
+  var grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  opts.forEach(function(o, i) {
+    var card = document.createElement('div');
+    card.className = 'ocard';
+    card.onclick = function() { getRecipe(i); };
+
+    var content = document.createElement('div');
+    content.className = 'ocontent';
+    content.innerHTML =
+      '<div class="onum">' + (i + 1) + '</div>' +
+      '<div class="obody">' +
+        '<div class="oregion">' + (o.region || 'North India') + '</div>' +
+        '<div class="oname">' + o.name + '</div>' +
+        '<div class="odesc">' + o.description + '</div>' +
+        '<div class="ouses">Uses: <span>' + (o.uses || []).join(', ') + '</span>' +
+          (o.extras && o.extras.length ? ' &middot; needs: ' + o.extras.slice(0, 3).join(', ') : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="oarrow">&#8594;</div>';
+
+    card.appendChild(content);
+    grid.appendChild(card);
+  });
+}
+
+function getRecipe(i) {
+  var ch = opts[i];
+  if (!ch) return;
+  document.getElementById('err-rec').style.display = 'none';
+  document.getElementById('load-rec').classList.add('on');
+
+  var sys = 'You are a North Indian home chef. Return ONLY a valid JSON object, no markdown, no backticks. Schema: {"dish_name":"","region":"","tagline":"","ingredients_used":[],"extras_needed":[],"steps":[],"tip":""}';
+  var usr = 'Full recipe for ' + ch.name + ' using these ingredients: ' + ings + '. Use as many as possible, keep extras minimal.';
+
+  callAI(sys, usr).then(function(raw) {
+    var recipe = JSON.parse(raw);
+    document.getElementById('load-rec').classList.remove('on');
+    renderRecipe(recipe);
+    show('sec-rec');
+    window.scrollTo(0, 0);
+  }).catch(function(e) {
+    document.getElementById('load-rec').classList.remove('on');
+    document.getElementById('err-rec').style.display = 'block';
+    document.getElementById('err-rec').textContent = 'Something went wrong: ' + e.message;
+  });
+}
+
+function renderRecipe(r) {
+  var extras = (r.extras_needed || []).filter(function(e) { return e && e.trim(); });
+  var used = (r.ingredients_used || []).map(function(x) { return '<span class="chip has">' + x + '</span>'; }).join('');
+  var need = extras.length
+    ? extras.map(function(x) { return '<span class="chip need">' + x + '</span>'; }).join('')
+    : '<span style="font-size:13px;color:var(--muted)">None - you have everything!</span>';
+  var steps = (r.steps || []).map(function(s, i) {
+    return '<li class="step"><span class="snum">' + (i + 1) + '</span><span class="stxt">' + s + '</span></li>';
+  }).join('');
+  var tip = r.tip
+    ? '<div class="rsec"><div class="stitle">Chef\'s tip</div><div class="tip">' + r.tip + '</div></div>'
+    : '';
+
+  document.getElementById('rec').innerHTML =
+    '<div class="rcard">' +
+      '<div class="rhero">' +
+        '<div class="rregion">' + (r.region || 'North India') + '</div>' +
+        '<div class="rname">' + r.dish_name + '</div>' +
+        '<div class="rtag">' + (r.tagline || '') + '</div>' +
+      '</div>' +
+      '<div class="rsec"><div class="stitle">Ingredients you\'re using</div><div class="chips">' + used + '</div></div>' +
+      '<div class="rsec"><div class="stitle">You\'ll also need</div><div class="chips">' + need + '</div></div>' +
+      '<div class="rsec"><div class="stitle">How to cook it</div><ol class="steps">' + steps + '</ol></div>' +
+      tip +
+    '</div>';
+}
+
+show('sec-in');
+</script>
+
+
+</body></html>
